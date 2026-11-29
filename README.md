@@ -4,7 +4,7 @@ Read-only viewer for ComfyUI workflows. Runs entirely in the browser: no ComfyUI
 
 **Open it:** https://dchatel.github.io/comfyui_workflow_reader/
 
-Or download `index.html` and open it locally.
+Or download `index.html`, `workflow-reader.js` and `workflow-reader.css` and open `index.html` locally.
 
 ## Supported inputs
 
@@ -19,7 +19,21 @@ Drop a file on the page, use **Open…**, or paste (Ctrl+V).
 ## Usage
 
 - Wheel to zoom, drag to pan, `F` to fit.
+- Drag a node to move it, its bottom-right corner to resize it, ▾/▸ to collapse or expand it (**Expand all** for every node).
 - Click a widget value to copy it; click a node for the side panel with full values and connections.
 - Double-click a subgraph node (or ⤵) to enter it; `Esc` / breadcrumb to go back.
 - Search with `/` or Ctrl+F, Enter for next match.
 - **Copy JSON** / **.json** extracts the workflow from an image or video.
+
+## Reusing the reader
+
+`workflow-reader.js` (classic script, no build) and `workflow-reader.css` can be embedded in other pages:
+
+```js
+const view = WorkflowReader.createView(container);   // toolbar, graph, side panel
+const r = await WorkflowReader.extract(bytes);        // Uint8Array -> { workflow, prompt } or null
+if (r) view.open(r, 'image.png');
+addEventListener('keydown', e => view.handleKey(e));  // F, /, Esc…
+```
+
+`view.tools` is a slot in the toolbar for the host's own buttons.
