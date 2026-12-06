@@ -289,7 +289,7 @@ function linkPath({ o, t, l, ti, p }) {
 
 function drawNode(n, parent) {
   const title = n.color || '#333', body = n.bgcolor || '#353535';
-  const cls = 'node' + (n.mode === 2 ? ' muted' : '') + (isLight(title) ? ' lt' : '') + (isLight(body) ? ' lb' : '');
+  const cls = 'node' + (n.mode === 2 ? ' muted' : n.mode === 4 ? ' bypassed' : '') + (isLight(title) ? ' lt' : '') + (isLight(body) ? ' lb' : '');
   const g = el('g', { class: cls, 'data-node': n.id, transform: `translate(${n.x},${n.y})` }, parent);
   n.el = g;
   const { cw: w, bh } = n;

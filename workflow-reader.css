@@ -41,6 +41,7 @@
 .wfr .node.match .frame { stroke:#ffd54a; stroke-width:3; }
 .wfr .node.flash .frame { stroke:#6aa8ff; stroke-width:5; }
 .wfr .node.muted { opacity:.4; }
+.wfr .node.bypassed { opacity:.5; }
 .wfr .node .badge, .wfr .node .toggle { cursor:pointer; font-size:13px; }
 .wfr .node .badge { fill:#8ab4ff; }
 .wfr .node .toggle { fill:#bbb; }
