@@ -58,4 +58,11 @@
 .wfr .val { flex:1; min-width:0; background:#222; border-radius:4px; padding:1px 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; cursor:copy; user-select:text; }
 .wfr .val:hover { background:#2d3a4d; }
 .wfr .w.txt { flex:1 1 auto; min-height:22px; align-items:stretch; }
+.wfr .w.struct { flex-direction:column; align-items:stretch; gap:1px; }
+.wfr .w.struct .k { max-width:none; }
+.wfr .w.struct .val { white-space:normal; text-align:left; padding:1px 2px; }
+.wfr .val table { border-collapse:collapse; width:100%; font-size:11px; }
+.wfr .val th, .wfr .val td { height:16px; padding:0 4px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+.wfr .val th { color:#9a9a9a; font-weight:400; }
+.wfr .val tr + tr > * { border-top:1px solid #333; }
 .wfr .w.txt .val { white-space:pre-wrap; word-break:break-word; text-align:left; font-size:11px; line-height:1.35; padding:3px 6px; }

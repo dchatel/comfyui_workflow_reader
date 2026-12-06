@@ -170,7 +170,7 @@ function widgetsOf(n, ins, apiIn) {
     return { name: i?.label || k, value: v, linked: i?.link != null };
   });
   if (vals == null) return [];
-  if (!Array.isArray(vals)) return Object.entries(vals).filter(([, v]) => typeof v !== 'object' || v === null).map(([k, v]) => ({ name: k, value: v }));
+  if (!Array.isArray(vals)) return Object.entries(vals).map(([k, v]) => ({ name: k, value: v }));
   let names = ins.filter(i => i.widget).map(i => ({ name: i.label || i.widget, linked: i.link != null }));
   if (!names.length && apiIn) names = Object.keys(apiIn).filter(k => !Array.isArray(apiIn[k])).map(k => ({ name: k }));
   const out = [];
@@ -270,13 +270,24 @@ function isLight(color) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179;
 }
 const isText = w => typeof w.value === 'string' && (w.value.includes('\n') || w.value.length > 60);
+const isRecord = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isGrid = v => Array.isArray(v) && v.length > 0 && v.every(isRecord);
+const structRows = v => isGrid(v) ? v.length + 1 : isRecord(v) ? Object.keys(v).length : 0;
+// A dict shows as key/value rows; a list of dicts as a table with one column per key.
+function structHTML(v) {
+  if (isGrid(v)) {
+    const keys = [...new Set(v.flatMap(Object.keys))];
+    return `<table><tr>${keys.map(k => `<th>${esc(k)}</th>`).join('')}</tr>${v.map(r => `<tr>${keys.map(k => `<td>${esc(fmt(r[k]))}</td>`).join('')}</tr>`).join('')}</table>`;
+  }
+  return `<table>${Object.entries(v).map(([k, x]) => `<tr><th>${esc(k)}</th><td>${esc(fmt(x))}</td></tr>`).join('')}</table>`;
+}
 
 function layout(n) {
   if (n.collapsed) { n.cw = n.title.length * 7.5 + (n.sub ? 70 : 48); n.bh = 0; return; }
   n.cw = n.w;
   const shown = n.widgets.filter(w => !w.linked);
   const top = 4 + Math.max(n.inputs.length, n.outputs.length) * SLOT_H + (shown.length ? 2 : 0);
-  const need = shown.reduce((a, w) => a + (isText(w) ? 48 : 21), 0) + (shown.length ? 6 : 4);
+  const need = shown.reduce((a, w) => a + (isText(w) ? 48 : structRows(w.value) ? 22 + structRows(w.value) * 17 : 21), 0) + (shown.length ? 6 : 4);
   n.wtop = top;
   n.bh = Math.max(n.h, top + Math.min(need, 70), shown.length ? 0 : top);
 }
@@ -326,8 +337,8 @@ function drawNode(n, parent) {
     const div = document.createElement('div');
     div.className = 'body';
     div.innerHTML = shown.map(wd => {
-      const v = fmt(wd.value), t = isText(wd);
-      return `<div class="w${t ? ' txt' : ''}">${wd.name ? `<span class="k" title="${esc(wd.name)}">${esc(wd.name)}</span>` : ''}<span class="val" data-w="${n.widgets.indexOf(wd)}" title="${t ? 'Click to copy' : esc(v)}">${esc(v)}</span></div>`;
+      const v = fmt(wd.value), t = isText(wd), s = structRows(wd.value) > 0;
+      return `<div class="w${s ? ' struct' : t ? ' txt' : ''}">${wd.name ? `<span class="k" title="${esc(wd.name)}">${esc(wd.name)}</span>` : ''}<span class="val" data-w="${n.widgets.indexOf(wd)}" title="${t || s ? 'Click to copy' : esc(v)}">${s ? structHTML(wd.value) : esc(v)}</span></div>`;
     }).join('');
     fo.appendChild(div);
   }
@@ -549,7 +560,7 @@ function createView(container) {
       return `<div class="row"><span class="k">${esc(o.label)}</span><span>${ts.length ? '→ ' + [...new Set(ts.map(l => l.t))].map(ref).join(', ') : '<i style="color:#666">—</i>'}</span></div>`;
     }).join('');
     if (n.widgets.length) h += '<h3>Values</h3>' + n.widgets.map((w, i) =>
-      `<div class="wv"><div class="hd"><span>${esc(w.name || '(unnamed)')}${w.linked ? ' · linked' : ''}</span><button data-copy="${i}">Copy</button></div><pre>${esc(fmt(w.value))}</pre></div>`).join('');
+      `<div class="wv"><div class="hd"><span>${esc(w.name || '(unnamed)')}${w.linked ? ' · linked' : ''}</span><button data-copy="${i}">Copy</button></div><pre>${esc(typeof w.value === 'object' && w.value ? JSON.stringify(w.value, null, 2) : fmt(w.value))}</pre></div>`).join('');
     panel.innerHTML = h;
     panel.classList.add('on');
   }
