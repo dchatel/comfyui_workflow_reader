@@ -462,7 +462,7 @@ function createView(container) {
     }
     closePanel();
     render();
-    if (peer && peer.sync.path().join() === pathKey()) { view = { ...peer.sync.view() }; apply(); }
+    if (peer?.doc && peer.sync.path().join() === pathKey()) { view = { ...peer.sync.view() }; apply(); }
     else fit();
     peer?.sync.refresh();
     if (!peer) toast(r.workflow ? 'Workflow loaded' : 'API prompt loaded — automatic layout');

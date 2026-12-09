@@ -25,6 +25,10 @@ Drop a file on the page, use **Open…**, or paste (Ctrl+V).
 - Search with `/` or Ctrl+F, Enter for next match.
 - **Copy JSON** / **.json** extracts the workflow from an image or video.
 
+## Comparing two workflows
+
+Drop two files at once, or click **Compare** and drop (or open, or paste) the second file in the right half. Both graphs are shown side by side with the changes marked; the views share camera, subgraph level and selection. `C` dims what did not change, `N` / Shift+N go through the changes. Keys and paste go to the last clicked half.
+
 ## Reusing the reader
 
 `workflow-reader.js` (classic script, no build) and `workflow-reader.css` can be embedded in other pages:
