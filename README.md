@@ -37,3 +37,5 @@ addEventListener('keydown', e => view.handleKey(e));  // F, /, Esc…
 ```
 
 `view.tools` is a slot in the toolbar for the host's own buttons.
+
+`WorkflowReader.link(a, b)` links two views to compare their workflows: changed values, nodes and links are marked, the views share camera, subgraph level and selection, `C` dims what did not change and `N` / Shift+N go through the changes. `link(a, null)` unlinks.
